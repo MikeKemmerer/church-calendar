@@ -112,6 +112,7 @@
         }
 
         :root {
+            --vignette: rgba(0, 0, 0, 0.22);
             /* Classic Gold Theme (Default) */
             --primary-color: #D4A843;
             --primary-light: #F0DBA8;
@@ -245,7 +246,7 @@
 
         /* Festive Red Theme */
         .theme-festive-red {
-            --primary-color: #C43C4C;
+            --primary-color: #D4505F;
             --primary-light: #E8939C;
             --primary-dark: #6E1E2A;
             --secondary-color: #1A0C10;
@@ -273,8 +274,9 @@
 
         /* Light Mode Theme */
         .theme-light {
+            --vignette: rgba(70, 60, 40, 0.10);
             --primary-color: #2E6B4F;
-            --primary-light: #5A9E7C;
+            --primary-light: #367556;
             --primary-dark: #1B4332;
             --secondary-color: #F5F1EB;
             --secondary-light: #FFFFFF;
@@ -372,6 +374,40 @@
             }
         }
 
+        /* Layered shadows: several shadows with growing offset and blur, each fainter than the last, read as one soft
+           natural shadow. They hang off body so they pick up the active theme's --shadow-color. Standard mode uses 3
+           layers (static, cheap for the Pi); rich mode uses 5. */
+        body {
+            --shadow-card: 0 2px 8px var(--shadow-color);
+            --shadow-float: 0 8px 25px var(--shadow-color);
+        }
+        @supports (color: color-mix(in oklab, red 50%, blue)) {
+            body {
+                --shadow-card:
+                    0 1px 1px color-mix(in oklab, var(--shadow-color) 90%, transparent),
+                    0 3px 4px color-mix(in oklab, var(--shadow-color) 70%, transparent),
+                    0 8px 12px color-mix(in oklab, var(--shadow-color) 50%, transparent);
+                --shadow-float:
+                    0 2px 2px color-mix(in oklab, var(--shadow-color) 90%, transparent),
+                    0 6px 8px color-mix(in oklab, var(--shadow-color) 70%, transparent),
+                    0 14px 20px color-mix(in oklab, var(--shadow-color) 55%, transparent);
+            }
+            .fx-rich {
+                --shadow-card:
+                    0 1px 1px color-mix(in oklab, var(--shadow-color) 90%, transparent),
+                    0 2px 2px color-mix(in oklab, var(--shadow-color) 75%, transparent),
+                    0 4px 4px color-mix(in oklab, var(--shadow-color) 60%, transparent),
+                    0 8px 8px color-mix(in oklab, var(--shadow-color) 45%, transparent),
+                    0 16px 16px color-mix(in oklab, var(--shadow-color) 30%, transparent);
+                --shadow-float:
+                    0 2px 2px color-mix(in oklab, var(--shadow-color) 90%, transparent),
+                    0 4px 4px color-mix(in oklab, var(--shadow-color) 75%, transparent),
+                    0 8px 8px color-mix(in oklab, var(--shadow-color) 60%, transparent),
+                    0 16px 16px color-mix(in oklab, var(--shadow-color) 45%, transparent),
+                    0 32px 32px color-mix(in oklab, var(--shadow-color) 30%, transparent);
+            }
+        }
+
         /* Complimentary Gradient Background */
         .gradient-background {
             position: fixed;
@@ -396,7 +432,9 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: radial-gradient(ellipse at center, var(--overlay-color-start) 0%, var(--overlay-color-end) 100%);
+            background:
+                radial-gradient(ellipse at center, transparent 55%, var(--vignette) 135%),
+                radial-gradient(ellipse at center, var(--overlay-color-start) 0%, var(--overlay-color-end) 100%);
             z-index: 1;
         }
 
@@ -424,7 +462,7 @@
             height: auto;
             user-select: none;
         }
-        .tg-branch     { width: 23vw; left: -3vw;  top: -2.5vw; transform: rotate(-4deg); opacity: 0.95; }
+        .tg-branch     { width: 23vw; left: -3vw;  top: -2.5vw; transform: rotate(176deg); opacity: 0.95; }
         /* The six maple leaves are crops of one sheet (maple-leaves.png, 761x666), each placed and rotated on its own so
            they look scattered rather than in a grid. background-size/position percentages come from each leaf's crop box. */
         .art-thanksgiving .tg-maple {
@@ -446,8 +484,8 @@
         .tg-maple-6 { width: 6.0vw; aspect-ratio: 255 / 310; background-size: 298.4% auto; background-position: 100% 94.9%;
                       right: 21vw; top: -1.6vw; transform: rotate(74deg); }
         .tg-sheaf      { width: 12vw; left: -1vw;  bottom: -1.5vw; }
-        .tg-pumpkin-a  { width: 8.5vw; left: 10vw; bottom: -1vw; }
-        .tg-pumpkin-b  { width: 7vw;   left: 17vw; bottom: -1.2vw; }
+        .tg-pumpkin-a  { width: 11.5vw; left: 8.5vw; bottom: -1.5vw; }
+        .tg-pumpkin-b  { width: 9.5vw;  left: 18.5vw; bottom: -1.8vw; }
         .tg-cornucopia { width: 25vw; right: -1.5vw; bottom: -2vw; }
         .tg-acorn      { width: 4vw;   right: 24vw; bottom: -0.2vw; transform: rotate(14deg); }
         .tg-wheat      { width: 6vw;   right: 22vw; bottom: -2vw; transform: rotate(-8deg); }
@@ -482,6 +520,79 @@
             top: 0;
             left: 0;
             will-change: transform;
+        }
+
+        /* Rich visual effects. Off by default so the Raspberry Pi Zero 2W keeps the cheap static look; the body gets
+           .fx-rich from ?fx=rich or the options menu (kept for the faster Falkon machine). */
+        @keyframes fx-card-in {
+            from { opacity: 0; transform: translateY(14px); }
+        }
+        @keyframes fx-sway {
+            from { rotate: -1.2deg; }
+            to   { rotate: 1.2deg; }
+        }
+        @keyframes fx-sway-leaf {
+            from { rotate: -4deg; }
+            to   { rotate: 4deg; }
+        }
+        @keyframes fx-shine {
+            0%, 55% { transform: translateX(-100%); }
+            100%    { transform: translateX(100%); }
+        }
+        /* The individual rotate property stacks on each element's own transform, so the sway never moves the layout. */
+        .fx-rich .tg-branch, .fx-rich .wt-branch-l, .fx-rich .wt-branch-r {
+            animation: fx-sway 9s ease-in-out infinite alternate;
+        }
+        .fx-rich .wt-branch-r { animation-delay: -4s; }
+        .fx-rich .tg-maple { animation: fx-sway-leaf 6s ease-in-out infinite alternate; }
+        .fx-rich .tg-maple-2 { animation-duration: 7.5s; animation-delay: -2s; }
+        .fx-rich .tg-maple-3 { animation-duration: 5.2s; animation-delay: -3.5s; }
+        .fx-rich .tg-maple-4 { animation-duration: 6.8s; animation-delay: -1s; }
+        .fx-rich .tg-maple-5 { animation-duration: 8s;   animation-delay: -5s; }
+        .fx-rich .tg-maple-6 { animation-duration: 5.8s; animation-delay: -2.8s; }
+
+        .fx-rich .day-slide.active .event-card {
+            animation: fx-card-in 0.5s cubic-bezier(0.2, 0, 0, 1) backwards;
+        }
+        .fx-rich .day-slide.active .event-card:nth-child(2) { animation-delay: 0.07s; }
+        .fx-rich .day-slide.active .event-card:nth-child(3) { animation-delay: 0.14s; }
+        .fx-rich .day-slide.active .event-card:nth-child(4) { animation-delay: 0.21s; }
+        .fx-rich .day-slide.active .event-card:nth-child(5) { animation-delay: 0.28s; }
+        .fx-rich .day-slide.active .event-card:nth-child(6) { animation-delay: 0.35s; }
+        .fx-rich .day-slide.active .event-card:nth-child(n+7) { animation-delay: 0.42s; }
+
+        .fx-rich .nav-day.active {
+            position: relative;
+            overflow: hidden;
+        }
+        .fx-rich .nav-day.active::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.4) 50%, transparent 60%);
+            transform: translateX(-100%);
+            animation: fx-shine 5s ease-in-out infinite;
+        }
+
+        /* Frosted glass: the cards go translucent so the artwork shows through, blurred. */
+        @supports (color: color-mix(in oklab, red 50%, blue)) {
+            .fx-rich .event-card {
+                background: linear-gradient(135deg,
+                    color-mix(in oklab, var(--event-card-start) 72%, transparent),
+                    color-mix(in oklab, var(--event-card-end) 72%, transparent));
+                -webkit-backdrop-filter: blur(14px) saturate(1.25);
+                backdrop-filter: blur(14px) saturate(1.25);
+            }
+        }
+
+        /* The clip art is transparent PNG, so drop-shadow (which follows the cut-out shape) grounds it where a box shadow
+           would draw a rectangle. Two layers, rich mode only: filters on large images are the costly part on a Pi. */
+        .fx-rich .art-thanksgiving .tg,
+        .fx-rich .art-thanksgiving .tg-maple,
+        .fx-rich .art-winter .wt:not(.wt-flake-lg):not(.wt-flake-lg-2) {
+            filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.28)) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.32));
         }
 
         /* Page layout: full screen optimized for 720p */
@@ -555,7 +666,7 @@
             bottom: 0;
             opacity: 0;
             transform: translateX(30px);
-            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
             pointer-events: none;
             display: flex;
             flex-direction: column;
@@ -636,10 +747,11 @@
 
         .event-card {
             background: linear-gradient(135deg, var(--event-card-start), var(--event-card-end));
-            border-radius: 6px;
+            border-radius: 12px;
             padding: 0.45rem 0.7rem;
             border-left: 3px solid;
-            box-shadow: 0 2px 8px var(--shadow-color);
+            /* Hairline ring and top highlight read as a glass edge; all static, so no runtime cost on the Pi */
+            box-shadow: var(--shadow-card), inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 0 0 1px var(--border-color);
             display: inline-block;
             width: 100%;
             margin-bottom: 0.5rem;
@@ -674,7 +786,6 @@
             font-size: 0.9rem;
             color: var(--text-muted);
             margin-top: 0.05rem;
-            opacity: 0.7;
             line-height: 1.2;
         }
 
@@ -695,7 +806,7 @@
             bottom: 0;
             opacity: 0;
             transform: translateX(30px);
-            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
             pointer-events: none;
             display: flex;
             flex-direction: column;
@@ -752,8 +863,8 @@
             max-width: 100%;
             max-height: 100%;
             object-fit: contain;
-            border-radius: 8px;
-            box-shadow: 0 8px 25px var(--shadow-color);
+            border-radius: 16px;
+            box-shadow: var(--shadow-float);
             border: 2px solid var(--primary-dark);
         }
 
@@ -798,9 +909,9 @@
             height: 3.6rem;
             background: var(--secondary-light);
             border: 1px solid var(--primary-dark);
-            border-radius: 5px;
+            border-radius: 10px;
             cursor: pointer;
-            transition: all 0.25s ease;
+            transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -817,6 +928,7 @@
             background: var(--primary-color);
             border-color: var(--primary-color);
             transform: scale(1.08);
+            box-shadow: 0 0 14px color-mix(in oklab, var(--primary-color) 55%, transparent), 0 3px 10px var(--shadow-color);
         }
 
         .nav-day.active .nav-day-name,
@@ -843,7 +955,7 @@
         .nav-thumbnail {
             width: 2.1rem;
             height: 2.1rem;
-            border-radius: 4px;
+            border-radius: 6px;
             object-fit: cover;
             margin-bottom: 0.1rem;
             border: 1px solid var(--primary-dark);
@@ -903,6 +1015,7 @@
             font-size: 1.2rem;
             transition: all 0.2s ease;
             backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px); /* WebKitGTK (Midori) only understands the prefixed form */
         }
 
         .options-btn:hover {
@@ -916,13 +1029,11 @@
             right: 1rem;
             background: rgba(10, 22, 40, 0.95);
             border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 1rem;
+            border-radius: 12px;
             width: 280px;
             max-height: calc(100vh - 5rem);
             overflow-y: auto;
-            box-shadow: 0 8px 25px var(--shadow-color);
-            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow-float);
             z-index: 100;
         }
 
@@ -982,7 +1093,7 @@
             padding: 0.5rem;
             background: var(--dropdown-bg);
             border: 1px solid var(--dropdown-border);
-            border-radius: 4px;
+            border-radius: 8px;
             color: var(--dropdown-text);
             font-size: 1.02rem;
             cursor: pointer;
@@ -1029,7 +1140,7 @@
             padding: 0.5rem;
             background: var(--primary-color);
             border: 1px solid var(--primary-dark);
-            border-radius: 4px;
+            border-radius: 8px;
             color: var(--secondary-color);
             font-size: 1rem;
             font-weight: 600;
@@ -1077,7 +1188,7 @@
             width: 4rem;
             height: 3rem;
             object-fit: cover;
-            border-radius: 4px;
+            border-radius: 6px;
             background: rgba(255, 255, 255, 0.08);
         }
 
@@ -1208,6 +1319,13 @@
                     </label>
                 </div>
                 
+                <div class="options-section">
+                    <label class="options-checkbox" for="richFxCheckbox">
+                        <input type="checkbox" id="richFxCheckbox">
+                        Rich visual effects (faster computers)
+                    </label>
+                </div>
+
                 <div class="options-section">
                     <label>Images</label>
                     <button type="button" id="imageScheduleBtn" class="options-select image-schedule-btn">View image schedule</button>
@@ -1630,6 +1748,7 @@
         };
         let fallTimer = null;
         let fallEffect = null;
+        let fallTheme = null;
         let fallState = [];
         let fallLastTick = 0;
 
@@ -1657,13 +1776,18 @@
             const box = fx && document.getElementById(fx.box);
             if (!box) return;
             fallEffect = fx;
+            fallTheme = theme;
+            const rich = document.body.classList.contains('fx-rich');
             for (let i = 0; i < fx.count; i++) {
                 const depth = Math.random();
                 const el = document.createElement('img');
                 el.src = fx.src;
                 el.alt = '';
                 el.style.width = lerp(fx.size, depth).toFixed(1) + 'px';
-                el.style.filter = fx.looks[i % fx.looks.length];
+                const look = fx.looks[i % fx.looks.length];
+                // Rich mode: the nearest and farthest particles are out of focus, which gives the scene depth.
+                const blur = !rich ? '' : depth > 0.78 ? 'blur(2px)' : depth < 0.18 ? 'blur(1px)' : '';
+                el.style.filter = [look === 'none' ? '' : look, blur].filter(Boolean).join(' ') || 'none';
                 el.style.opacity = lerp(fx.opacity, Math.random()).toFixed(2);
                 box.appendChild(el);
                 const p = { el: el, depth: depth };
@@ -1698,7 +1822,18 @@
                 if (box) box.innerHTML = '';
             }
             fallEffect = null;
+            fallTheme = null;
             fallState = [];
+        }
+
+        // The rich-effects switch changes how particles are drawn, so rebuild them under the active theme.
+        function setRichEffects(on) {
+            document.body.classList.toggle('fx-rich', on);
+            const theme = fallTheme;
+            if (theme) {
+                stopFalling();
+                startFalling(theme);
+            }
         }
 
         function applyThemeClass(theme) {
@@ -1737,7 +1872,7 @@
         }
 
         // Allow remote control (e.g. church-monitoring) to push display settings
-        // via URL query params: ?theme=&font=&speed=&margins=&days=
+        // via URL query params: ?theme=&font=&speed=&margins=&days=&fx=
         // Recognized values are persisted to localStorage so they stick on
         // future loads even without the query string (e.g. after a plain
         // Midori relaunch that uses the bare kiosk URL). The server's maximum
@@ -1764,6 +1899,15 @@
             const speed = params.get('speed');
             if (speed !== null && ALLOWED_SPEEDS.includes(speed)) {
                 localStorage.setItem('calendar_speed', speed);
+                applied = true;
+            }
+
+            const fxParam = params.get('fx');
+            if (fxParam === 'rich') {
+                localStorage.setItem('calendar_fx', 'rich');
+                applied = true;
+            } else if (fxParam === 'standard') {
+                localStorage.removeItem('calendar_fx');
                 applied = true;
             }
 
@@ -1891,6 +2035,7 @@
             const fontSelect = document.getElementById('fontSelect');
             const speedSelect = document.getElementById('speedSelect');
             const largeMarginsCheckbox = document.getElementById('largeMarginsCheckbox');
+            const richFxCheckbox = document.getElementById('richFxCheckbox');
             const resetBtn = document.getElementById('resetBtn');
             const daysSelect = document.getElementById('daysSelect');
 
@@ -1939,6 +2084,15 @@
                 }
             });
 
+            richFxCheckbox.addEventListener('change', (e) => {
+                setRichEffects(e.target.checked);
+                if (e.target.checked) {
+                    localStorage.setItem('calendar_fx', 'rich');
+                } else {
+                    localStorage.removeItem('calendar_fx');
+                }
+            });
+
             daysSelect.addEventListener('change', (e) => {
                 const n = parseInt(e.target.value, 10);
                 setShownDays(n);
@@ -1960,11 +2114,13 @@
 
                 document.body.classList.remove('large-margins');
                 largeMarginsCheckbox.checked = false;
+                richFxCheckbox.checked = false;
                 
                 localStorage.removeItem('calendar_theme');
                 localStorage.removeItem('calendar_font');
                 localStorage.removeItem('calendar_speed');
                 localStorage.removeItem('calendar_large_margins');
+                localStorage.removeItem('calendar_fx');
                 
                 optionsMenu.style.display = 'none';
             });
@@ -1973,6 +2129,12 @@
             const savedFont = localStorage.getItem('calendar_font');
             const savedSpeed = localStorage.getItem('calendar_speed');
             const savedLargeMargins = localStorage.getItem('calendar_large_margins');
+
+            // Before the theme, so its falling particles are built with the right look.
+            if (localStorage.getItem('calendar_fx') === 'rich') {
+                document.body.classList.add('fx-rich');
+                richFxCheckbox.checked = true;
+            }
 
             if (savedTheme) {
                 themeSelect.value = savedTheme;
